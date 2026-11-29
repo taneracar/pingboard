@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="10">
+<title>{{if .Down}}({{.Down}} down) {{end}}pingboard</title>
+<style>
+  :root { --bg:#f7f7f5; --fg:#1b1b1b; --muted:#5f6368; --card:#fff; --line:#e3e3df;
+          --up:#137333; --down:#b3261e; --unk:#6b6b6b; --bar-ok:#34a853; --bar-bad:#d93025; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141414; --fg:#ececec; --muted:#a8a8a8; --card:#1e1e1e; --line:#333;
+            --up:#81c995; --down:#f28b82; --unk:#b0b0b0; --bar-ok:#57bb6b; --bar-bad:#ee675c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+  header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:16px; }
+  h1 { font-size:22px; margin:0; }
+  .summary { font-weight:600; }
+  .summary.bad { color:var(--down); } .summary.good { color:var(--up); }
+  ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  li { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+       display:grid; grid-template-columns: 1fr auto; gap:6px 16px; }
+  .name { font-weight:600; overflow-wrap:anywhere; }
+  .ep { color:var(--muted); font-size:13px; overflow-wrap:anywhere; grid-column:1 / -1; }
+  .state { font-weight:700; text-transform:uppercase; font-size:13px; letter-spacing:.04em; }
+  .state.up { color:var(--up); } .state.down { color:var(--down); } .state.unknown { color:var(--unk); }
+  dl { display:flex; flex-wrap:wrap; gap:4px 18px; margin:0; font-size:13px; grid-column:1 / -1; }
+  dt { color:var(--muted); } dd { margin:0 0 0 4px; font-variant-numeric:tabular-nums; }
+  dl div { display:flex; }
+  .bars { display:flex; justify-content:flex-end; gap:2px; height:18px; align-items:stretch; grid-column:1 / -1; overflow:hidden; }
+  .bars span { flex:0 0 5px; border-radius:1px; background:var(--bar-ok); }
+  .bars span.bad { background:var(--bar-bad); }
+  .err { color:var(--down); font-size:13px; grid-column:1 / -1; overflow-wrap:anywhere; }
+  footer { color:var(--muted); font-size:12px; margin-top:20px; }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>pingboard</h1>
+    {{if .Down}}<span class="summary bad" role="status">{{.Down}} target(s) down</span>
+    {{else}}<span class="summary good" role="status">No targets down</span>{{end}}
+  </header>
+  <ul>
+  {{range .Targets}}
+    <li>
+      <span class="name">{{.Name}}</span>
+      <span class="state {{.State}}">{{.State}}</span>
+      <span class="ep">{{.Kind}} · {{.Endpoint}}</span>
+      <dl>
+        <div><dt>uptime</dt><dd>{{pct .Uptime}}</dd></div>
+        <div><dt>p50</dt><dd>{{ms .P50}}</dd></div>
+        <div><dt>p95</dt><dd>{{ms .P95}}</dd></div>
+        <div><dt>checks</dt><dd>{{.Checks}}</dd></div>
+        <div><dt>last</dt><dd>{{if .Last}}{{ago .Last.At}}{{else}}never{{end}}</dd></div>
+      </dl>
+      {{if .Recent}}<div class="bars" role="img" aria-label="Recent checks for {{.Name}}, oldest first">{{range .Recent}}<span{{if not .OK}} class="bad"{{end}}></span>{{end}}</div>{{end}}
+      {{if .Last}}{{if not .Last.OK}}<span class="err">Last error: {{.Last.Error}}</span>{{end}}{{end}}
+    </li>
+  {{end}}
+  </ul>
+  <footer>Refreshes every 10 s · <a href="/api/status">JSON</a> · <a href="/metrics">metrics</a></footer>
+</main>
+</body>
+</html>

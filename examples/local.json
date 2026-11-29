@@ -1,0 +1,12 @@
+{
+  "listen": "127.0.0.1:8090",
+  "concurrency": 4,
+  "history": 60,
+  "targets": [
+    { "name": "self-health", "url": "http://127.0.0.1:8090/healthz", "interval": "5s", "timeout": "2s", "body_contains": "ok" },
+    { "name": "self-metrics", "url": "http://127.0.0.1:8090/metrics", "interval": "5s", "timeout": "2s", "body_contains": "pingboard_up" },
+    { "name": "self-tcp", "kind": "tcp", "addr": "127.0.0.1:8090", "interval": "5s", "timeout": "1s" },
+    { "name": "missing-page", "url": "http://127.0.0.1:8090/does-not-exist", "interval": "5s", "timeout": "2s", "fail_after": 2 },
+    { "name": "closed-port", "kind": "tcp", "addr": "127.0.0.1:9", "interval": "5s", "timeout": "1s", "fail_after": 2 }
+  ]
+}
