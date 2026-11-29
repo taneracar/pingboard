@@ -1,0 +1,5 @@
+/pingboard
+/dist/
+*.test
+*.out
+coverage.*

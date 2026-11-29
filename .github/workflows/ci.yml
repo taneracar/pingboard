@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.25.x", "1.27.x"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - name: vet
+        run: go vet ./...
+      - name: test (race)
+        run: go test -race -count=1 -timeout 5m ./...
+      - name: fuzz status parser (30s)
+        run: go test -run='^$' -fuzz=FuzzParseStatusSet -fuzztime=30s ./internal/config
+      - name: build
+        run: go build -trimpath -ldflags "-s -w -X main.version=${GITHUB_SHA::7}" -o pingboard ./cmd/pingboard
+      - name: smoke (check against itself)
+        run: |
+          ./pingboard validate -config examples/production.example.json > /dev/null
+          ./pingboard serve -config examples/local.json &
+          sleep 2
+          ./pingboard check -config examples/local.json -target self-health
+          ./pingboard check -config examples/local.json -target self-metrics
+          if ./pingboard check -config examples/local.json -target closed-port; then echo "closed port should fail"; exit 1; fi
+          kill %1

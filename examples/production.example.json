@@ -1,0 +1,11 @@
+{
+  "listen": "0.0.0.0:8080",
+  "concurrency": 8,
+  "webhook": { "url": "https://hooks.example.com/pingboard", "timeout": "5s", "secret_env": "PINGBOARD_WEBHOOK_SECRET" },
+  "targets": [
+    { "name": "web", "url": "https://www.example.com/", "interval": "30s", "timeout": "5s" },
+    { "name": "api-health", "url": "https://api.example.com/healthz", "interval": "15s", "timeout": "3s", "body_contains": "\"status\":\"ok\"", "fail_after": 3, "recover_after": 2 },
+    { "name": "login-redirect", "url": "https://app.example.com/", "expect_status": "302" },
+    { "name": "postgres", "kind": "tcp", "addr": "db.internal:5432", "interval": "10s", "timeout": "2s" }
+  ]
+}
